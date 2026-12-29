@@ -31,6 +31,8 @@ public class EvaluationTool {
     static final Path WRONG_SOLUTIONS = Path.of("wrong-solutions");
     static final Path IMPROVED_TESTS = Path.of("improved-tests");
     static final Path CATEGORY_RESULTS = Path.of("results", "input_categories.csv");
+    static final Path DATE_LENGTHS = CASES.resolve("p124_validdate_lengths.csv");
+    static final Path DATE_LENGTHS_RESULTS = Path.of("results", "date_lengths.csv");
     static final Path WRONG_RESULTS = Path.of("results", "wrong_solutions.csv");
 
     public static void main(String[] args) throws Exception {
@@ -91,8 +93,35 @@ public class EvaluationTool {
 
         System.out.println("\nWhere the canonical solution is wrong:");
         details.forEach(System.out::println);
+        checkDateLengths();
         checkWrongSolutions();
         System.out.println("\nThe tables are saved in the folder " + RESULTS.getParent());
+    }
+
+    // ---------- valid_date: does the canonical solution check the number of digits? ----------
+
+    /** Runs all the combinations of 1-3 digits for the month, 1-3 for the day and 3-5 for the year. */
+    static void checkDateLengths() throws Exception {
+        Problem problem = PROBLEMS.get(2);
+        Path classes = WORK.resolve(problem.name());
+        List<String> lines = Files.readAllLines(DATE_LENGTHS);
+        List<String> csv = new ArrayList<>(List.of("\"Input\",\"Expected\",\"Canonical solution\""));
+        int invalid = 0;
+        int accepted = 0;
+        for (String line : lines.subList(1, lines.size())) {
+            String[] v = line.substring(1, line.length() - 1).split("\",\"", -1);
+            String actual = runSolution(classes, problem, v[1]);
+            csv.add("\"" + String.join("\",\"", v[1], v[2], actual) + "\"");
+            if (v[2].equals("false")) {
+                invalid++;
+                if (actual.equals("true")) {
+                    accepted++;
+                }
+            }
+        }
+        Files.write(DATE_LENGTHS_RESULTS, csv);
+        System.out.println("\nDates with a wrong number of digits that the canonical solution accepts: "
+                + accepted + "/" + invalid);
     }
 
     // ---------- Wrong solutions: do the tests catch them? ----------
