@@ -1,0 +1,5 @@
+"Problem","Wrong solution","Original tests","Our tests"
+"p057_monotonic","RejectsEmpty","not caught","caught"
+"p057_monotonic","RejectsLengthTwo","not caught","caught"
+"p126_issorted","OfficialComparesReferences","not caught","caught"
+"p124_validdate","OfficialIgnoresSpaces","not caught","caught"

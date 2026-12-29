@@ -1,17 +1,19 @@
 # humaneval-test-quality
 
 How good are the tests in HumanEval-X? We measure the original Java tests of three problems
-with code coverage (JaCoCo) and mutation testing (PIT).
+with code coverage (JaCoCo), mutation testing (PIT) and input-space analysis (our tool).
 
 ## Run
 
 Requires JDK 25. Maven and all the libraries are downloaded automatically on the first run.
 
 - Windows: `.\run.cmd`
-- Mac / Linux: `sh mvnw clean verify`
+- Mac / Linux: `sh run.sh`
 
 ## Results
 
+- All the results in one table: printed at the end of the run, and saved in `results/results.csv`
+- Which tests catch our wrong solutions: `results/wrong_solutions.csv`
 - Coverage: `target/site/jacoco/index.html` and `jacoco.csv`
 - Mutation testing: `target/pit-reports/index.html` and `mutations.csv`
 
@@ -20,6 +22,10 @@ Requires JDK 25. Maven and all the libraries are downloaded automatically on the
 | Path | What is it |
 | --- | --- |
 | `data/humaneval_java.jsonl.gz` | The Java part of [HumanEval-X](https://huggingface.co/datasets/zai-org/humaneval-x) (Apache 2.0), unchanged |
+| `tool/EvaluationTool.java` | Our tool: loads the problems from the dataset, runs the original tests and our input cases |
+| `input-cases/` | Our input categories for every problem, with the expected answers |
 | `src/main/java/pXXX_name/Solution.java` | The canonical solution of problem Java/XXX, unchanged |
 | `src/test/java/pXXX_name/Main.java` | The original tests of the problem, unchanged |
 | `src/test/java/pXXX_name/OriginalSuiteTest.java` | Runs the original tests as a JUnit test |
+| `wrong-solutions/` | Wrong solutions that pass all the original tests |
+| `improved-tests/` | Our additional tests |
