@@ -13,6 +13,7 @@ Requires JDK 25. Maven and all the libraries are downloaded automatically on the
 ## Results
 
 - All the results in one table: printed at the end of the run, and saved in `results/results.csv`
+- Which original tests cover each input category: `results/input_categories.csv`
 - Which tests catch our wrong solutions: `results/wrong_solutions.csv`
 - Coverage: `target/site/jacoco/index.html` and `jacoco.csv`
 - Mutation testing: `target/pit-reports/index.html` and `mutations.csv`

@@ -3,6 +3,7 @@ import java.lang.reflect.*;
 import java.net.*;
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.*;
 import java.util.zip.GZIPInputStream;
 import javax.tools.ToolProvider;
 
@@ -13,7 +14,7 @@ public class EvaluationTool {
     record Problem(String id, String name, String method) { }
 
     /** One row of our input tables. */
-    record InputCase(String id, String category, String input, String expected, boolean covered) { }
+    record InputCase(String id, String category, String input, String expected) { }
 
     static final List<Problem> PROBLEMS = List.of(
             new Problem("Java/57", "p057_monotonic", "monotonic"),
@@ -29,6 +30,7 @@ public class EvaluationTool {
     static final Path RESULTS = Path.of("results", "results.csv");
     static final Path WRONG_SOLUTIONS = Path.of("wrong-solutions");
     static final Path IMPROVED_TESTS = Path.of("improved-tests");
+    static final Path CATEGORY_RESULTS = Path.of("results", "input_categories.csv");
     static final Path WRONG_RESULTS = Path.of("results", "wrong_solutions.csv");
 
     public static void main(String[] args) throws Exception {
@@ -40,17 +42,25 @@ public class EvaluationTool {
             table.add(new ArrayList<>(List.of(title)));
         }
         List<String> details = new ArrayList<>();
+        List<String> categories = new ArrayList<>(List.of("\"Problem\",\"Id\",\"Category\",\"Original tests\""));
 
         for (Problem problem : PROBLEMS) {
             Path classes = compileFromDataset(problem);
             List<InputCase> cases = readCases(problem);
 
+            Map<String, List<String>> testsByCategory = classifyOriginalTests(problem);
             int covered = 0;
             int wrong = 0;
             for (InputCase c : cases) {
-                if (c.covered()) {
+                if (!Classifier.classify(problem.name(), c.input()).contains(c.category())) {
+                    throw new IllegalStateException("Our case is in the wrong category: " + c);
+                }
+                List<String> tests = testsByCategory.getOrDefault(c.category(), List.of());
+                if (!tests.isEmpty()) {
                     covered++;
                 }
+                categories.add("\"" + String.join("\",\"", problem.name(), c.id(), c.category(),
+                        String.join(" ", tests)) + "\"");
                 String actual = runSolution(classes, problem, c.input());
                 if (!c.expected().equals("unspecified") && !c.expected().equals(actual)) {
                     wrong++;
@@ -77,11 +87,12 @@ public class EvaluationTool {
             csv.add("\"" + String.join("\",\"", row) + "\"");
         }
         Files.write(RESULTS, csv);
+        Files.write(CATEGORY_RESULTS, categories);
 
         System.out.println("\nWhere the canonical solution is wrong:");
         details.forEach(System.out::println);
         checkWrongSolutions();
-        System.out.println("\nThe tables are saved in " + RESULTS + " and " + WRONG_RESULTS);
+        System.out.println("\nThe tables are saved in the folder " + RESULTS.getParent());
     }
 
     // ---------- Wrong solutions: do the tests catch them? ----------
@@ -121,6 +132,32 @@ public class EvaluationTool {
     /** The code from the dataset has no package, so we remove the package line from our files too. */
     static String withoutPackage(Path file) throws IOException {
         return Files.readString(file).replaceFirst("(?m)^package .*;", "");
+    }
+
+    // ---------- Input-space analysis: which categories do the original tests cover? ----------
+
+    /** Finds the inputs in the code of the original tests, and puts each one in its categories. */
+    static Map<String, List<String>> classifyOriginalTests(Problem problem) throws IOException {
+        String tests = field(findLine(problem.id()), "test");
+        // A text input looks like validDate("..."), and a list looks like asList(...) or List.of(...).
+        Matcher text = Pattern.compile(problem.method() + "\\(\"([^\"]*)\"").matcher(tests);
+        Matcher list = Pattern.compile("(?:asList|List\\.of)\\(([^()]*)\\)").matcher(tests);
+        Matcher inputs = problem.method().equals("validDate") ? text : list;
+
+        Map<String, List<String>> testsByCategory = new HashMap<>();
+        int found = 0;
+        while (inputs.find()) {
+            found++;
+            for (String category : Classifier.classify(problem.name(), inputs.group(1))) {
+                testsByCategory.computeIfAbsent(category, c -> new ArrayList<>()).add("[" + inputs.group(1) + "]");
+            }
+        }
+        // Every test calls the method once, so this checks that we did not miss an input.
+        int calls = tests.split("s\\." + problem.method() + "\\(", -1).length - 1;
+        if (found != calls) {
+            throw new IllegalStateException("Found " + found + " inputs in " + calls + " tests");
+        }
+        return testsByCategory;
     }
 
     // ---------- The reports of JaCoCo and PIT ----------
@@ -246,13 +283,13 @@ public class EvaluationTool {
 
     // ---------- Step 3: run our input cases ----------
 
-    /** Columns: id, category, input, expected, covered, original_test. All the values are quoted. */
+    /** Columns: id, category, input, expected. All the values are quoted. */
     static List<InputCase> readCases(Problem problem) throws IOException {
         List<String> lines = Files.readAllLines(CASES.resolve(problem.name() + ".csv"));
         List<InputCase> cases = new ArrayList<>();
         for (String line : lines.subList(1, lines.size())) {
             String[] v = line.substring(1, line.length() - 1).split("\",\"", -1);
-            cases.add(new InputCase(v[0], v[1], v[2], v[3], v[4].equals("yes")));
+            cases.add(new InputCase(v[0], v[1], v[2], v[3]));
         }
         return cases;
     }
