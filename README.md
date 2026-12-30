@@ -5,7 +5,7 @@ with code coverage (JaCoCo), mutation testing (PIT) and input-space analysis (ou
 
 ## Run
 
-Requires JDK 25. Maven and all the libraries are downloaded automatically on the first run.
+Requires JDK 21 or newer (tested with JDK 21 and JDK 25). Maven and all the libraries are downloaded automatically on the first run.
 
 - Windows: `.\run.cmd`
 - Mac / Linux: `sh run.sh`
