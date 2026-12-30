@@ -5,10 +5,16 @@ with code coverage (JaCoCo), mutation testing (PIT) and input-space analysis (ou
 
 ## Run
 
-Requires JDK 21 or newer (tested with JDK 21 and JDK 25). Maven and all the libraries are downloaded automatically on the first run.
+Requires JDK 21 or newer (tested with JDK 21 and JDK 25). Maven and all the libraries are downloaded automatically on the first run, so the first run needs an internet connection. After that, a run takes less than a minute.
 
 - Windows: `.\run.cmd`
 - Mac / Linux: `sh run.sh`
+
+If `JAVA_HOME` is set, the scripts use that JDK. Otherwise they use the `java` on the `PATH`.
+
+The files in `results/` in this repository are the output of this command. Running it again produces the same files.
+
+Tools: Maven 3.9.16, JUnit 6.0.3, JaCoCo 0.8.16, PIT 1.25.9.
 
 ## Results
 
@@ -25,8 +31,6 @@ Requires JDK 21 or newer (tested with JDK 21 and JDK 25). Maven and all the libr
 - Report: [report.pdf](report.pdf)
 - Slides: [presentation.pptx](presentation.pptx)
 - Video: [video.mp4](video.mp4)
-
-
 
 ## Structure
 
