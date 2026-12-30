@@ -19,6 +19,14 @@ Requires JDK 25. Maven and all the libraries are downloaded automatically on the
 - Coverage: `target/site/jacoco/index.html` and `jacoco.csv`
 - Mutation testing: `target/pit-reports/index.html` and `mutations.csv`
 
+## Deliverables
+
+- Report: [report.pdf](report.pdf)
+- Slides: [presentation.pptx](presentation.pptx)
+- Video: [video.mp4](video.mp4)
+
+
+
 ## Structure
 
 | Path | What is it |
@@ -31,3 +39,4 @@ Requires JDK 25. Maven and all the libraries are downloaded automatically on the
 | `src/test/java/pXXX_name/OriginalSuiteTest.java` | Runs the original tests as a JUnit test |
 | `wrong-solutions/` | Wrong solutions that pass all the original tests |
 | `improved-tests/` | Our additional tests |
+
