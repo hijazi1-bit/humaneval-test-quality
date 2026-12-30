@@ -34,12 +34,14 @@ public class EvaluationTool {
     static final Path DATE_LENGTHS = CASES.resolve("p124_validdate_lengths.csv");
     static final Path DATE_LENGTHS_RESULTS = Path.of("results", "date_lengths.csv");
     static final Path WRONG_RESULTS = Path.of("results", "wrong_solutions.csv");
+    static final Path SURVIVING_MUTANTS = Path.of("results", "surviving_mutants.csv");
 
     public static void main(String[] args) throws Exception {
         // Every row is one measure, and every column is one problem.
         List<List<String>> table = new ArrayList<>();
         for (String title : List.of("Measure", "Original tests pass", "Lines covered (JaCoCo)",
-                "Branches covered (JaCoCo)", "Mutants killed (PIT)", "Input categories covered",
+                "Branches covered (JaCoCo)", "Mutants killed (PIT)", "Mutants survived (PIT)",
+                "Mutants never executed (PIT)", "Input categories covered",
                 "Wrong answers of the canonical solution")) {
             table.add(new ArrayList<>(List.of(title)));
         }
@@ -77,8 +79,10 @@ public class EvaluationTool {
             table.get(2).add(coverage[0]);
             table.get(3).add(coverage[1]);
             table.get(4).add(readMutationScore(problem));
-            table.get(5).add(covered + "/" + cases.size());
-            table.get(6).add(String.valueOf(wrong));
+            table.get(5).add(String.valueOf(countMutants(problem, "SURVIVED")));
+            table.get(6).add(String.valueOf(countMutants(problem, "NO_COVERAGE")));
+            table.get(7).add(covered + "/" + cases.size());
+            table.get(8).add(String.valueOf(wrong));
         }
 
         System.out.println("\n================ RESULTS ================\n");
@@ -95,6 +99,7 @@ public class EvaluationTool {
         details.forEach(System.out::println);
         checkDateLengths();
         checkWrongSolutions();
+        saveSurvivingMutants();
         System.out.println("\nThe tables are saved in the folder " + RESULTS.getParent());
     }
 
@@ -221,6 +226,34 @@ public class EvaluationTool {
             }
         }
         return total == 0 ? "not measured" : killed + "/" + total;
+    }
+
+    /** Counts the mutants of a problem that have the given status in the PIT report, for example "SURVIVED". */
+    static int countMutants(Problem problem, String status) throws IOException {
+        int count = 0;
+        for (String line : reportLines(PIT)) {
+            String[] v = line.split(",");
+            if (v[1].equals(problem.name() + ".Solution") && v[5].equals(status)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Saves every mutant that the original tests did not kill: its problem, line, kind of change and status. */
+    static void saveSurvivingMutants() throws IOException {
+        List<String> csv = new ArrayList<>(List.of("\"Problem\",\"Line\",\"Mutator\",\"Status\""));
+        for (Problem problem : PROBLEMS) {
+            for (String line : reportLines(PIT)) {
+                String[] v = line.split(",");
+                boolean killed = v[5].equals("KILLED") || v[5].equals("TIMED_OUT");
+                if (v[1].equals(problem.name() + ".Solution") && !killed) {
+                    String mutator = v[2].substring(v[2].lastIndexOf('.') + 1);
+                    csv.add("\"" + String.join("\",\"", problem.name(), v[4], mutator, v[5]) + "\"");
+                }
+            }
+        }
+        Files.write(SURVIVING_MUTANTS, csv);
     }
 
     static List<String> reportLines(Path report) throws IOException {

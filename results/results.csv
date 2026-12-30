@@ -3,5 +3,7 @@
 "Lines covered (JaCoCo)","5/5","9/9","22/24"
 "Branches covered (JaCoCo)","4/4","8/8","24/34"
 "Mutants killed (PIT)","5/5","11/12","17/31"
+"Mutants survived (PIT)","0","1","9"
+"Mutants never executed (PIT)","0","0","5"
 "Input categories covered","6/19","7/20","9/41"
 "Wrong answers of the canonical solution","0","1","10"

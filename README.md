@@ -16,6 +16,7 @@ Requires JDK 21 or newer (tested with JDK 21 and JDK 25). Maven and all the libr
 - Which original tests cover each input category: `results/input_categories.csv`
 - Dates with a wrong number of digits: `results/date_lengths.csv`
 - Which tests catch our wrong solutions: `results/wrong_solutions.csv`
+- Mutants that the original tests did not kill: `results/surviving_mutants.csv`
 - Coverage: `target/site/jacoco/index.html` and `jacoco.csv`
 - Mutation testing: `target/pit-reports/index.html` and `mutations.csv`
 
